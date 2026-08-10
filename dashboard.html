@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SocialPulse — Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/dashboard.css"/>
+</head>
+<body>
+
+<div class="sidebar-overlay" id="sidebar-overlay" onclick="closeSidebar()"></div>
+
+<!-- ══ SIDEBAR ══════════════════════════════ -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-top">
+    <div class="brand-logo">
+      <span class="logo-icon">⚡</span>
+      <span class="logo-text">SocialPulse</span>
+    </div>
+    <button class="sidebar-close" onclick="closeSidebar()">✕</button>
+  </div>
+
+  <div class="sidebar-user">
+    <div class="user-avatar" id="sidebar-avatar">A</div>
+    <div class="user-info">
+      <span class="user-name" id="sidebar-name">Loading…</span>
+      <span class="user-handle" id="sidebar-handle">@handle</span>
+    </div>
+  </div>
+
+  <div class="sidebar-follow-stats">
+    <div class="fstat">
+      <span class="fstat-num" id="sb-followers">0</span>
+      <span class="fstat-lbl">Followers</span>
+    </div>
+    <div class="fstat-divider"></div>
+    <div class="fstat">
+      <span class="fstat-num" id="sb-following">0</span>
+      <span class="fstat-lbl">Following</span>
+    </div>
+    <div class="fstat-divider"></div>
+    <div class="fstat">
+      <span class="fstat-num" id="sb-friends">0</span>
+      <span class="fstat-lbl">Friends</span>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <a href="#" class="nav-item active" data-page="home" onclick="navigate('home',this)">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      Home Feed
+    </a>
+    <a href="#" class="nav-item" data-page="posts" onclick="navigate('posts',this)">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+      My Posts
+    </a>
+    <a href="#" class="nav-item" data-page="analytics" onclick="navigate('analytics',this)">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      Analytics
+    </a>
+    <a href="#" class="nav-item" data-page="friends" onclick="navigate('friends',this)">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      Friends
+      <span class="nav-badge" id="friend-badge" style="display:none">0</span>
+    </a>
+    <a href="#" class="nav-item" data-page="messages" onclick="navigate('messages',this)">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      Messages
+      <span class="nav-badge" id="msg-badge">3</span>
+    </a>
+    <a href="#" class="nav-item" data-page="profile" onclick="navigate('profile',this)">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      Profile
+    </a>
+    <a href="#" class="nav-item" data-page="settings" onclick="navigate('settings',this)">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      Settings
+    </a>
+  </nav>
+
+  <div class="sidebar-bottom">
+    <button class="logout-btn" onclick="logout()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      Sign Out
+    </button>
+  </div>
+</aside>
+
+<!-- ══ MAIN ══════════════════════════════════ -->
+<main class="main-content">
+
+  <header class="topbar">
+    <button class="hamburger" onclick="openSidebar()"><span></span><span></span><span></span></button>
+    <div class="topbar-title" id="page-title">Home Feed</div>
+    <div class="topbar-right">
+      <button class="icon-btn" id="notif-btn" aria-label="Notifications">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span class="notif-dot"></span>
+      </button>
+      <div class="topbar-avatar" id="topbar-avatar">A</div>
+    </div>
+  </header>
+
+  <!-- ── HOME ───────────────────────────────── -->
+  <section class="page active" id="page-home">
+    <div class="create-post-card">
+      <div class="create-post-top">
+        <div class="post-avatar" id="create-avatar">A</div>
+        <div class="create-post-input-area">
+          <textarea id="post-content" placeholder="Share a thought, idea, or update…" maxlength="500" rows="3"></textarea>
+          <div class="char-count"><span id="char-count">0</span>/500</div>
+        </div>
+      </div>
+
+      <!-- ✅ FIX: image preview wrap with correct initial style -->
+      <div class="image-preview-wrap" id="image-preview-wrap" style="display:none;">
+        <img id="image-preview" src="" alt="Preview"/>
+        <button class="remove-image-btn" onclick="removeImage()">✕</button>
+      </div>
+
+      <div class="create-post-actions">
+        <label class="tool-btn" for="image-upload">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+          Photo
+        </label>
+        <!-- ✅ FIX: input OUTSIDE label, correct id binding -->
+        <input type="file" id="image-upload" accept="image/*" style="display:none;" onchange="handleImageUpload(event)"/>
+        <button class="btn-post" id="post-btn" onclick="createPost()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          Publish
+        </button>
+      </div>
+    </div>
+
+    <div class="feed-header">
+      <h3>Your Feed</h3>
+      <div class="feed-tabs">
+        <button class="feed-tab active" onclick="switchFeedTab('all',this)">All Posts</button>
+        <button class="feed-tab" onclick="switchFeedTab('mine',this)">My Posts</button>
+        <button class="feed-tab" onclick="switchFeedTab('trending',this)">Trending</button>
+      </div>
+    </div>
+
+    <div id="feed-container" class="feed-container">
+      <div class="feed-loading" id="feed-loading">
+        <div class="spinner"></div>
+        <span>Loading posts…</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── POSTS ──────────────────────────────── -->
+  <section class="page" id="page-posts">
+    <div class="page-header-card">
+      <div><h2>My Posts</h2><p>Manage all your published content.</p></div>
+      <button class="btn-primary-sm" onclick="navigate('home',document.querySelector('[data-page=home]'))">+ New Post</button>
+    </div>
+    <div id="my-posts-grid" class="posts-grid"><p class="empty-state">Your posts will appear here.</p></div>
+  </section>
+
+  <!-- ── ANALYTICS ──────────────────────────── -->
+  <section class="page" id="page-analytics">
+    <div class="page-header-card">
+      <div><h2>Analytics</h2><p>Track your performance and growth.</p></div>
+      <span class="analytics-period">Last 7 days</span>
+    </div>
+    <div class="analytics-grid">
+      <div class="metric-card">
+        <div class="metric-icon blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+        <div class="metric-info"><span class="metric-value" id="total-posts">0</span><span class="metric-label">Total Posts</span></div>
+        <div class="metric-trend up">↑ 12%</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-icon green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></div>
+        <div class="metric-info"><span class="metric-value" id="total-likes">0</span><span class="metric-label">Total Likes</span></div>
+        <div class="metric-trend up">↑ 8%</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-icon amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+        <div class="metric-info"><span class="metric-value" id="total-comments">0</span><span class="metric-label">Comments</span></div>
+        <div class="metric-trend up">↑ 5%</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-icon purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></div>
+        <div class="metric-info"><span class="metric-value" id="total-views">0</span><span class="metric-label">Post Views</span></div>
+        <div class="metric-trend up">↑ 18%</div>
+      </div>
+    </div>
+    <div class="analytics-grid" style="margin-top:0">
+      <div class="metric-card">
+        <div class="metric-icon indigo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+        <div class="metric-info"><span class="metric-value" id="total-followers">0</span><span class="metric-label">Followers</span></div>
+        <div class="metric-trend up">↑ 22%</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-icon teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+        <div class="metric-info"><span class="metric-value" id="total-following">0</span><span class="metric-label">Following</span></div>
+        <div class="metric-trend up">↑ 4%</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-icon rose"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div>
+        <div class="metric-info"><span class="metric-value" id="total-friends">0</span><span class="metric-label">Friends</span></div>
+        <div class="metric-trend up">↑ 3%</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-icon slate"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+        <div class="metric-info"><span class="metric-value" id="total-reach">0</span><span class="metric-label">Reach</span></div>
+        <div class="metric-trend down">↓ 2%</div>
+      </div>
+    </div>
+
+    <!-- ✅ FIX: Chart card with correct canvas -->
+    <div class="chart-card">
+      <div class="card-header">
+        <h3>Engagement this week</h3>
+      </div>
+      <div style="height:300px; position:relative;">
+        <canvas id="engagementChart"></canvas>
+      </div>
+    </div>
+
+    <div class="chart-card" style="margin-top:16px;">
+      <h3>Trending Posts</h3>
+      <div id="trending-list" class="trending-list"><p class="empty-state">No trending posts yet.</p></div>
+    </div>
+  </section>
+
+  <!-- ── FRIENDS ────────────────────────────── -->
+  <section class="page" id="page-friends">
+    <div class="page-header-card">
+      <div><h2>Friends &amp; Network</h2><p>Manage your connections and follow requests.</p></div>
+    </div>
+    <div class="friends-tabs">
+      <button class="friends-tab active" onclick="switchFriendsTab('friends',this)">My Friends</button>
+      <button class="friends-tab" onclick="switchFriendsTab('followers',this)">Followers</button>
+      <button class="friends-tab" onclick="switchFriendsTab('following',this)">Following</button>
+      <button class="friends-tab" onclick="switchFriendsTab('requests',this)">
+        Requests <span class="tab-badge" id="req-count">0</span>
+      </button>
+      <button class="friends-tab" onclick="switchFriendsTab('discover',this)">🔍 Discover</button>
+    </div>
+    <div id="friends-panel"   class="friends-panel active-panel"><div id="friends-list"   class="people-grid"><p class="empty-state">No friends yet.</p></div></div>
+    <div id="followers-panel" class="friends-panel"><div id="followers-list" class="people-grid"><p class="empty-state">No followers yet.</p></div></div>
+    <div id="following-panel" class="friends-panel"><div id="following-list" class="people-grid"><p class="empty-state">Not following anyone yet.</p></div></div>
+    <div id="requests-panel"  class="friends-panel"><div id="requests-list"  class="people-grid"><p class="empty-state">No pending requests.</p></div></div>
+    <div id="discover-panel"  class="friends-panel">
+      <div style="padding:12px 0 16px;display:flex;gap:10px;align-items:center">
+        <input id="discover-search" type="text" placeholder="Search users by name or @username…"
+          oninput="filterDiscover(this.value)"
+          style="flex:1;padding:10px 16px;border:1.5px solid #E4E9F2;border-radius:24px;font-size:14px;font-family:inherit;outline:none;background:#F8F9FC;transition:border .2s"
+          onfocus="this.style.borderColor='#3B7CF4'" onblur="this.style.borderColor='#E4E9F2'"/>
+      </div>
+      <div id="discover-list" class="people-grid"><p class="empty-state">Loading users…</p></div>
+    </div>
+  </section>
+
+  <!-- ── MESSAGES ───────────────────────────── -->
+  <section class="page" id="page-messages">
+    <div class="page-header-card">
+      <div><h2>Messages</h2><p>Your direct conversations.</p></div>
+    </div>
+    <div class="messages-layout">
+      <div class="contacts-list">
+        <div class="search-bar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" placeholder="Search conversations…"/>
+        </div>
+        <div id="contacts-container"></div>
+      </div>
+      <div class="chat-area" id="chat-area">
+        <div class="chat-placeholder">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="48" height="48" style="color:#c5cfe6"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <p>Select a conversation to start messaging</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── PROFILE ────────────────────────────── -->
+  <section class="page" id="page-profile">
+    <div class="profile-banner"></div>
+    <div class="profile-card">
+      <div class="profile-avatar-wrap">
+        <div class="profile-avatar" id="profile-avatar-display">A</div>
+        <button class="change-avatar-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        </button>
+      </div>
+      <div class="profile-info">
+        <h2 id="profile-name-display">Loading…</h2>
+        <p class="profile-handle" id="profile-handle-display">@handle</p>
+        <p class="profile-bio" id="profile-bio">Building things one post at a time.</p>
+      </div>
+      <div class="profile-stats">
+        <div class="pstat"><span id="pstat-posts">0</span><span>Posts</span></div>
+        <div class="pstat"><span id="pstat-followers">0</span><span>Followers</span></div>
+        <div class="pstat"><span id="pstat-following">0</span><span>Following</span></div>
+        <div class="pstat"><span id="pstat-likes">0</span><span>Likes</span></div>
+        <div class="pstat"><span id="pstat-views">0</span><span>Views</span></div>
+      </div>
+    </div>
+    <div class="edit-profile-card">
+      <h3>Edit Profile</h3>
+      <div class="edit-fields">
+        <div class="field-group"><label>Display Name</label><input type="text" id="edit-name" placeholder="Your full name"/></div>
+        <div class="field-group"><label>Bio</label><textarea id="edit-bio" placeholder="Tell the world about yourself…" rows="3" maxlength="160"></textarea></div>
+        <div class="field-group"><label>Website</label><input type="url" id="edit-website" placeholder="https://yoursite.com"/></div>
+      </div>
+      <button class="btn-primary-sm" onclick="saveProfile()">Save Changes</button>
+    </div>
+    <div class="edit-profile-card" style="margin-top:1.5rem">
+      <h3>My Posts</h3>
+      <div id="profile-posts-list" class="profile-posts-list"></div>
+    </div>
+  </section>
+
+  <!-- ── SETTINGS ───────────────────────────── -->
+  <section class="page" id="page-settings">
+    <div class="page-header-card">
+      <div><h2>Settings</h2><p>Manage your account preferences.</p></div>
+    </div>
+    <div class="settings-grid">
+      <div class="settings-section">
+        <h4>Account Security</h4>
+        <div class="setting-item">
+          <div><span class="setting-label">Change Password</span><p class="setting-desc">Update your account password</p></div>
+          <button class="settings-btn" onclick="showChangePassword()">Change</button>
+        </div>
+        <div class="setting-item">
+          <div><span class="setting-label">Two-Factor Auth</span><p class="setting-desc">Add an extra layer of security</p></div>
+          <label class="toggle"><input type="checkbox" id="2fa-toggle"/><span class="slider"></span></label>
+        </div>
+      </div>
+      <div class="settings-section">
+        <h4>Notifications</h4>
+        <div class="setting-item">
+          <div><span class="setting-label">Like Notifications</span><p class="setting-desc">Get notified when someone likes your post</p></div>
+          <label class="toggle"><input type="checkbox" id="notif-likes" checked/><span class="slider"></span></label>
+        </div>
+        <div class="setting-item">
+          <div><span class="setting-label">Comment Notifications</span><p class="setting-desc">Get notified on new comments</p></div>
+          <label class="toggle"><input type="checkbox" id="notif-comments" checked/><span class="slider"></span></label>
+        </div>
+        <div class="setting-item">
+          <div><span class="setting-label">Weekly Report</span><p class="setting-desc">Receive weekly analytics digest</p></div>
+          <label class="toggle"><input type="checkbox" id="notif-weekly"/><span class="slider"></span></label>
+        </div>
+      </div>
+      <div class="settings-section">
+        <h4>Privacy</h4>
+        <div class="setting-item">
+          <div><span class="setting-label">Public Profile</span><p class="setting-desc">Let others discover your profile</p></div>
+          <label class="toggle"><input type="checkbox" id="pub-profile" checked/><span class="slider"></span></label>
+        </div>
+      </div>
+      <div class="settings-section danger-section">
+        <h4>Danger Zone</h4>
+        <div class="setting-item">
+          <div><span class="setting-label">Delete Account</span><p class="setting-desc">Permanently delete your account and all data</p></div>
+          <button class="settings-btn danger-btn" onclick="confirmDelete()">Delete</button>
+        </div>
+      </div>
+    </div>
+    <div class="modal-overlay hidden" id="pw-modal">
+      <div class="modal-card">
+        <h3>Change Password</h3>
+        <div class="field-group"><label>Current Password</label><input type="password" id="cur-pw" placeholder="Current password"/></div>
+        <div class="field-group"><label>New Password</label><input type="password" id="new-pw" placeholder="New password"/></div>
+        <div class="field-group"><label>Confirm New Password</label><input type="password" id="conf-pw" placeholder="Repeat new password"/></div>
+        <div class="modal-actions">
+          <button class="btn-outline" onclick="closeModal('pw-modal')">Cancel</button>
+          <button class="btn-primary-sm" onclick="changePassword()">Update Password</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<div class="toast hidden" id="toast"></div>
+
+<!-- ✅ FIX: Chart.js BEFORE dashboard.js, INSIDE body -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="js/dashboard.js"></script>
+
+</body>
+</html>

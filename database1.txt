@@ -1,0 +1,164 @@
+-- ============================================
+-- SOCIALPULSE FULL DATABASE
+-- ============================================
+
+CREATE DATABASE IF NOT EXISTS socialpulse;
+USE socialpulse;
+
+-- ============================================
+-- USERS TABLE
+-- ============================================
+CREATE TABLE IF NOT EXISTS users (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  first_name VARCHAR(50) NOT NULL,
+  last_name VARCHAR(50) NOT NULL,
+  email VARCHAR(150) NOT NULL UNIQUE,
+  username VARCHAR(50) NOT NULL UNIQUE,
+  password VARCHAR(255) NOT NULL,
+  bio TEXT,
+  website VARCHAR(255),
+  profile_pic VARCHAR(500),
+  cover_pic VARCHAR(500),
+  is_public TINYINT(1) DEFAULT 1,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+
+-- ============================================
+-- POSTS TABLE
+-- ============================================
+CREATE TABLE IF NOT EXISTS posts (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NOT NULL,
+  content TEXT,
+  image VARCHAR(500),
+  view_count INT DEFAULT 0,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+-- ============================================
+-- LIKES TABLE
+-- ============================================
+CREATE TABLE IF NOT EXISTS likes (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NOT NULL,
+  post_id INT NOT NULL,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+
+  UNIQUE KEY unique_like (user_id, post_id),
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  FOREIGN KEY (post_id) REFERENCES posts(id) ON DELETE CASCADE
+);
+
+-- ============================================
+-- COMMENTS TABLE
+-- ============================================
+CREATE TABLE IF NOT EXISTS comments (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NOT NULL,
+  post_id INT NOT NULL,
+  comment TEXT NOT NULL,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  FOREIGN KEY (post_id) REFERENCES posts(id) ON DELETE CASCADE
+);
+
+-- ============================================
+-- FOLLOWERS TABLE
+-- ============================================
+CREATE TABLE IF NOT EXISTS followers (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  follower_id INT NOT NULL,
+  following_id INT NOT NULL,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+
+  UNIQUE KEY unique_follow (follower_id, following_id),
+  FOREIGN KEY (follower_id) REFERENCES users(id) ON DELETE CASCADE,
+  FOREIGN KEY (following_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+-- ============================================
+-- FRIEND REQUESTS TABLE
+-- ============================================
+CREATE TABLE IF NOT EXISTS friend_requests (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  sender_id INT NOT NULL,
+  receiver_id INT NOT NULL,
+  status VARCHAR(20) DEFAULT 'pending',
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+
+  UNIQUE KEY unique_request (sender_id, receiver_id),
+  FOREIGN KEY (sender_id) REFERENCES users(id) ON DELETE CASCADE,
+  FOREIGN KEY (receiver_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+-- ============================================
+-- POST VIEWS TABLE
+-- ============================================
+CREATE TABLE IF NOT EXISTS post_views (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  post_id INT NOT NULL,
+  user_id INT NOT NULL,
+  viewed_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+
+  UNIQUE KEY unique_view (post_id, user_id),
+  FOREIGN KEY (post_id) REFERENCES posts(id) ON DELETE CASCADE,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+-- ============================================
+-- DEMO DATA
+-- ============================================
+
+-- USERS
+INSERT INTO users (first_name, last_name, email, username, password)
+VALUES 
+('Kunal', 'Mahajan', 'kunal@gmail.com', 'kunal', '$2b$10$hashpassword'),
+('Admin', 'User', 'admin@gmail.com', 'admin', '$2b$10$hashpassword')
+ON DUPLICATE KEY UPDATE email=email;
+
+-- POSTS
+INSERT INTO posts (user_id, content)
+VALUES 
+(1, 'Hello SocialPulse 🚀'),
+(2, 'Welcome to platform!')
+ON DUPLICATE KEY UPDATE content=content;
+
+-- LIKES
+INSERT IGNORE INTO likes (user_id, post_id) VALUES (1,1),(2,1);
+
+-- COMMENTS
+INSERT INTO comments (user_id, post_id, comment)
+VALUES (1,1,'Nice post!'), (2,2,'Great!')
+ON DUPLICATE KEY UPDATE comment=comment;
+
+-- FOLLOWERS
+INSERT IGNORE INTO followers (follower_id, following_id)
+VALUES (1,2),(2,1);
+
+-- FRIEND REQUESTS
+INSERT IGNORE INTO friend_requests (sender_id, receiver_id, status)
+VALUES (1,2,'accepted');
+
+-- POST VIEWS
+INSERT IGNORE INTO post_views (post_id, user_id)
+VALUES (1,2),(2,1);
+
+-- UPDATE VIEW COUNT
+UPDATE posts SET view_count = 1 WHERE id IN (1,2);
+
+-- ============================================
+-- VERIFY DATA
+-- ============================================
+
+SELECT * FROM users;
+SELECT * FROM posts;
+SELECT * FROM likes;
+SELECT * FROM comments;
+SELECT * FROM followers;
+SELECT * FROM friend_requests;
+SELECT * FROM post_views;
