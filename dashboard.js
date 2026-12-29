@@ -9,7 +9,7 @@
 //   ✅ All existing features preserved
 // ============================================
 
-const API = 'http://localhost:5000/api';
+const API = `${window.location.origin}/api`;
 
 // ── Auth helpers ──────────────────────────────
 function getUser() {
