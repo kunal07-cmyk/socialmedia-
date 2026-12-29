@@ -1,15 +1,26 @@
 {
-  "name": "backend",
+  "name": "socialpulse",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "SocialPulse - Social Media Management System built with Node.js, Express and MySQL.",
+  "main": "server.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "init-db": "mysql -u root -p < database.sql"
   },
-  "keywords": [],
+  "keywords": [
+    "social-media",
+    "nodejs",
+    "express",
+    "mysql",
+    "college-project"
+  ],
   "author": "",
   "license": "ISC",
   "type": "commonjs",
+  "engines": {
+    "node": ">=18"
+  },
   "dependencies": {
     "bcryptjs": "^3.0.3",
     "cors": "^2.8.6",
