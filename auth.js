@@ -47,12 +47,13 @@ function initLoginForm() {
       const data = await res.json();
 
       if (data.success && data.token) {
-        localStorage.setItem("token", data.token);
-        localStorage.setItem("user",  JSON.stringify(data.user));
-        if (!remember) {
-          sessionStorage.setItem("token", data.token);
-          sessionStorage.setItem("user",  JSON.stringify(data.user));
-        }
+        localStorage.removeItem("token");
+        localStorage.removeItem("user");
+        sessionStorage.removeItem("token");
+        sessionStorage.removeItem("user");
+        const storage = remember ? localStorage : sessionStorage;
+        storage.setItem("token", data.token);
+        storage.setItem("user", JSON.stringify(data.user));
         window.location.href = "dashboard.html";
       } else {
         showAlert(data.message || "Invalid email or password.", "error");
