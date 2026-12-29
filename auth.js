@@ -112,14 +112,16 @@ function initSignupForm() {
 
     const firstName = document.getElementById("first-name")?.value.trim();
     const lastName  = document.getElementById("last-name")?.value.trim() || "";
-    const email     = document.getElementById("email")?.value.trim();
+    const email     = document.getElementById("email")?.value.trim().toLowerCase();
+    const username  = document.getElementById("username")?.value.trim();
     const password  = document.getElementById("password")?.value;
     const confirm   = document.getElementById("confirm-password")?.value;
     const terms     = document.getElementById("terms")?.checked;
 
     let ok = true;
     if (!firstName)                     { showFieldError("fname-error",  "First name required");     ok = false; }
-    if (!email || !email.includes("@")) { showFieldError("email-error",  "Valid email required");    ok = false; }
+    if (!email || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) { showFieldError("email-error",  "Valid email required");    ok = false; }
+    if (!username || !/^[a-zA-Z0-9_.]{3,30}$/.test(username)) { showFieldError("username-error", "Use 3–30 letters, numbers, dots or underscores"); ok = false; }
     if (!password || password.length < 8){ showFieldError("pw-error",    "Minimum 8 characters");   ok = false; }
     if (password !== confirm)            { showFieldError("cpw-error",   "Passwords do not match");  ok = false; }
     if (!terms)                          { showFieldError("terms-error", "Accept the terms first"); ok = false; }
@@ -131,7 +133,7 @@ function initSignupForm() {
       const res  = await fetch(`${API}/auth/signup`, {
         method:  "POST",
         headers: { "Content-Type": "application/json" },
-        body:    JSON.stringify({ firstName, lastName, email, password })
+        body:    JSON.stringify({ firstName, lastName, email, username, password })
       });
       const data = await res.json();
       if (data.success && data.token) {
