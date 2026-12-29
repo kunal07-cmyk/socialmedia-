@@ -2,7 +2,7 @@
 //  SocialPulse — auth.js  (COMPLETE FIXED)
 // ============================================
 
-const API = "http://localhost:5000/api";
+const API = `${window.location.origin}/api`;
 
 // ── LOGIN FORM ────────────────────────────────
 function initLoginForm() {
