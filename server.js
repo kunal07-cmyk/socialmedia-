@@ -23,8 +23,8 @@ const PORT = process.env.PORT || 5000;
 // ── Middleware ────────────────────────────────
 const allowedOrigins = (process.env.CORS_ORIGIN || "").split(",").map(value => value.trim()).filter(Boolean);
 app.use(cors({ origin: (origin, callback) => {
-  if (!origin || allowedOrigins.length === 0 || allowedOrigins.includes(origin)) return callback(null, true);
-  return callback(new Error("Origin not allowed by CORS"));
+  if (!origin) return callback(null, true);
+  return callback(null, allowedOrigins.includes(origin));
 } }));
 // Increased to 50mb to support base64 image uploads
 app.use(express.json({ limit: "50mb" }));
@@ -89,17 +89,6 @@ async function ensureTables() {
 
   console.log("✅ Tables verified/fixed");
 }
-
-(async () => {
-  try {
-    const c = await pool.getConnection();
-    console.log("✅ MySQL Connected");
-    c.release();
-    await ensureTables();
-  } catch (e) {
-    console.error("❌ MySQL Error:", e.message);
-  }
-})();
 
 // ── JWT ───────────────────────────────────────
 const SECRET = process.env.JWT_SECRET;
@@ -583,8 +572,19 @@ app.get("/api/users/all", auth, async (req, res) => {
   }
 });
 
-// ── Start ─────────────────────────────────────
-app.listen(PORT, () => {
-  console.log(`🚀 Server running at http://localhost:${PORT}`);
-});
+// ── Start only after database setup succeeds ──
+async function startServer() {
+  try {
+    const connection = await pool.getConnection();
+    connection.release();
+    await ensureTables();
+    app.listen(PORT, () => {
+      console.log(`SocialPulse server running at http://localhost:${PORT}`);
+    });
+  } catch (error) {
+    console.error("Unable to start SocialPulse. Check MySQL and .env settings:", error.message);
+    process.exit(1);
+  }
+}
 
+startServer();
