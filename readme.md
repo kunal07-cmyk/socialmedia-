@@ -1,132 +1,115 @@
-# SocialPulse — Frontend
-### College DBMS Project | Social Media Management System
+# SocialPulse — Social Media Management System
 
----
+A full-stack social media management project built with **HTML, CSS, JavaScript, Node.js, Express and MySQL**.
 
-## 📁 Folder Structure
+> **Manage every voice in one pulse.**
 
+## Features
+
+- Account registration and login with bcrypt password hashing and JWT authentication
+- Personalised feed and post creation with optional images
+- Like, comment and delete-post actions
+- Follow users, friend requests and user discovery
+- Direct messaging
+- Profile editing and password updates
+- Analytics for posts, engagement, views and network activity
+- Responsive dashboard interface
+
+## Technology
+
+| Layer | Tools |
+|---|---|
+| Frontend | HTML5, CSS3, Vanilla JavaScript |
+| Backend | Node.js, Express |
+| Database | MySQL, mysql2 |
+| Authentication | JSON Web Tokens, bcryptjs |
+
+## Repository structure
+
+This repository currently uses a **flat root layout**. Keep the files in the root unless you also change the paths in the HTML and Express server.
+
+```text
+socialmedia-/
+├── index.html          # Login page
+├── signup.html         # Registration page
+├── dashboard.html      # Main application dashboard
+├── auth.css            # Login and signup styles
+├── dashboard.css       # Dashboard styles
+├── auth.js             # Login and signup logic
+├── dashboard.js        # Dashboard interactions
+├── instagram.js        # Optional Instagram integration
+├── server.js           # Express API and static server
+├── database.sql        # MySQL schema and sample data
+├── package.json
+├── package-lock.json
+├── .env.example
+└── .gitignore
 ```
-frontend/
-├── login.html          ← Login page
-├── signup.html         ← Signup / register page
-├── dashboard.html      ← Main dashboard (all pages inside)
-├── css/
-│   ├── auth.css        ← Styles for login & signup pages
-│   └── dashboard.css   ← Styles for dashboard layout & components
-└── js/
-    ├── auth.js         ← Login/Signup form validation & API calls
-    └── dashboard.js    ← Full dashboard logic (posts, likes, comments, nav)
+
+## Requirements
+
+- Node.js 18 or newer
+- MySQL 8 or compatible MySQL server
+- npm
+
+## Setup
+
+1. Clone this repository and open its folder in a terminal.
+2. Install dependencies:
+
+   ```bash
+   npm install
+   ```
+
+3. Create the database and tables:
+
+   ```bash
+   mysql -u root -p < database.sql
+   ```
+
+4. Copy `.env.example` to `.env` and set your database credentials and a random JWT secret of at least 32 characters.
+5. Start the application:
+
+   ```bash
+   npm start
+   ```
+
+6. Open **http://localhost:5000** in your browser.
+
+For development with automatic Node.js restart, use `npm run dev`.
+
+## Environment variables
+
+See [`.env.example`](.env.example). Never commit your real `.env` file, database password, JWT secret or private API credentials.
+
+## API overview
+
+All API routes are prefixed with `/api`. Authenticated routes expect:
+
+```http
+Authorization: Bearer YOUR_JWT_TOKEN
 ```
 
----
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/api/health` | Health check |
+| POST | `/api/auth/signup` | Create account |
+| POST | `/api/auth/login` | Sign in |
+| GET / POST | `/api/posts` | Read and create posts |
+| POST | `/api/posts/:id/like` | Toggle a like |
+| POST | `/api/posts/:id/comment` | Add a comment |
+| GET | `/api/users/all` | Discover users |
 
-## 🚀 How to Run (Frontend Only — Demo Mode)
+Additional routes for profiles, analytics, friends, followers and messages are implemented in `server.js`.
 
-No server needed! Just open `login.html` in a browser.
+## Important notes
 
-**Demo credentials:**
-- Email: `demo@socialpulse.com`
-- Password: `demo1234`
+- Express serves the frontend, so pages and API requests use the same origin.
+- Configure `CORS_ORIGIN` only if the frontend is hosted separately.
+- Demo credentials are not guaranteed. Create an account through the signup page or add test users to your development database.
+- Instagram login requires valid Meta developer configuration and a correctly configured OAuth backend. Do not publish access tokens or app secrets.
+- Back up an existing database before applying schema changes.
 
-Or click **"Demo Account"** on the login page to auto-fill.
+## Project status
 
----
-
-## 🎨 Features Implemented
-
-### Auth Pages
-- ✅ Login with email + password validation
-- ✅ Signup with name, email, username, password
-- ✅ Password strength meter (4 levels)
-- ✅ Show/hide password toggle
-- ✅ Inline error messages per field
-- ✅ Loading state on buttons
-- ✅ JWT token stored in `localStorage`
-
-### Dashboard
-- ✅ Sidebar navigation (Home, Posts, Analytics, Messages, Profile, Settings)
-- ✅ Mobile hamburger menu with overlay
-- ✅ Topbar with notification bell and avatar
-
-### Home Feed (Posts)
-- ✅ Create post (text + optional image)
-- ✅ Image upload with preview and remove
-- ✅ Emoji picker
-- ✅ Character counter (500 limit)
-- ✅ Post cards with author, timestamp, content, image
-- ✅ Like button with toggle (optimistic UI)
-- ✅ Comment section (expandable)
-- ✅ Add comments inline
-- ✅ Delete own posts
-- ✅ Share post (copy to clipboard)
-- ✅ Feed tabs: All Posts / My Posts
-
-### Analytics
-- ✅ Metric cards: Posts, Likes, Comments, Reach
-- ✅ Engagement bar chart (CSS-based)
-- ✅ Top performing post preview
-
-### Messages
-- ✅ Contacts list with avatar, preview, time
-- ✅ Chat area placeholder
-- ✅ Message badge counter
-
-### Profile
-- ✅ Profile banner + avatar
-- ✅ Stats (Posts, Likes, Comments)
-- ✅ Edit name, bio, website
-- ✅ My posts list
-
-### Settings
-- ✅ Toggle switches (2FA, notifications, privacy)
-- ✅ Change password modal with validation
-- ✅ Delete account with confirmation
-
----
-
-## 🔗 API Integration
-
-The frontend auto-falls back to **demo mode** if the backend is not running.
-
-When backend IS running (`http://localhost:5000`), it calls:
-
-| Method | Endpoint              | Description          |
-|--------|-----------------------|----------------------|
-| POST   | /api/auth/login       | Login user           |
-| POST   | /api/auth/signup      | Register user        |
-| GET    | /api/posts            | Get all posts        |
-| POST   | /api/posts            | Create post          |
-| DELETE | /api/posts/:id        | Delete post          |
-| POST   | /api/posts/:id/like   | Toggle like          |
-| POST   | /api/posts/:id/comments | Add comment        |
-
----
-
-## 🛠 Tech Stack
-
-- **HTML5** — Semantic structure
-- **CSS3** — Custom properties, Flexbox, Grid, animations
-- **Vanilla JavaScript** — No framework dependencies
-- **Google Fonts** — DM Sans + Syne
-
----
-
-## 📸 Design System
-
-| Token          | Value         |
-|----------------|---------------|
-| Primary        | `#3B7CF4`     |
-| Accent         | `#06C8A0`     |
-| Background     | `#F5F7FA`     |
-| Surface        | `#FFFFFF`     |
-| Text           | `#0F172A`     |
-| Muted Text     | `#64748B`     |
-| Border         | `#E2E8F0`     |
-| Font (UI)      | DM Sans       |
-| Font (Display) | Syne          |
-
----
-
-## ⏭ Next Step
-
-Reply with **"Generate backend"** to get the complete Node.js + Express + MySQL backend code!
+This is an educational full-stack project. Test authentication, messaging, account settings and database migrations before deploying it publicly.
