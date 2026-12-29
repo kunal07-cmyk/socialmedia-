@@ -150,26 +150,39 @@ app.get("/api/fix-demo", async (req, res) => {
 
 app.post("/api/auth/signup", async (req, res) => {
   try {
-    const { firstName, lastName, email, password } = req.body;
-    if (!firstName || !email || !password)
+    const firstName = String(req.body.firstName || "").trim();
+    const lastName = String(req.body.lastName || "").trim();
+    const email = String(req.body.email || "").trim().toLowerCase();
+    const username = String(req.body.username || "").trim().toLowerCase();
+    const password = String(req.body.password || "");
+
+    if (!firstName || !email || !username || !password)
       return res.status(400).json({ success: false, message: "All fields are required" });
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
+      return res.status(400).json({ success: false, message: "Enter a valid email address" });
+    if (!/^[a-z0-9_.]{3,30}$/.test(username))
+      return res.status(400).json({ success: false, message: "Username must be 3–30 characters using letters, numbers, dots or underscores" });
+    if (password.length < 8)
+      return res.status(400).json({ success: false, message: "Password must be at least 8 characters" });
 
-    const [existing] = await pool.query("SELECT id FROM users WHERE email = ?", [email]);
-    if (existing.length > 0)
-      return res.status(400).json({ success: false, message: "Email already registered. Please log in." });
+    const [existing] = await pool.query("SELECT id FROM users WHERE email = ? OR username = ?", [email, username]);
+    if (existing.length)
+      return res.status(409).json({ success: false, message: "Email or username is already registered." });
 
-    const username = email.split("@")[0];
-    const hash     = await bcrypt.hash(password, 10);
+    const hash = await bcrypt.hash(password, 10);
     const [result] = await pool.query(
       "INSERT INTO users (first_name, last_name, email, username, password) VALUES (?, ?, ?, ?, ?)",
-      [firstName, lastName || "", email, username, hash]
+      [firstName, lastName, email, username, hash]
     );
-    const token = jwt.sign({ id: result.insertId }, SECRET);
-    res.json({
+    const token = jwt.sign({ id: result.insertId }, SECRET, { expiresIn: "7d" });
+    res.status(201).json({
       success: true, token,
-      user: { id: result.insertId, first_name: firstName, last_name: lastName || "", email, username, bio: "", website: "" }
+      user: { id: result.insertId, first_name: firstName, last_name: lastName, email, username, bio: "", website: "" }
     });
-  } catch (e) { res.status(500).json({ success: false, message: e.message }); }
+  } catch (e) {
+    console.error("Signup error:", e.message);
+    res.status(500).json({ success: false, message: "Unable to create account right now." });
+  }
 });
 
 app.post("/api/auth/login", async (req, res) => {
