@@ -561,6 +561,15 @@ body {
 .person-card .card-handle { font-size: 12px; color: var(--text-3); }
 .person-card .card-stats  { font-size: 12px; color: var(--text-2); }
 
+.discover-actions {
+  display: flex;
+  width: 100%;
+  gap: 8px;
+}
+.discover-actions .btn-follow {
+  flex: 1;
+  min-width: 0;
+}
 .btn-follow {
   padding: 7px 18px; border-radius: 20px;
   background: var(--primary-light); color: var(--primary);
