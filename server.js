@@ -361,7 +361,10 @@ app.get("/api/users/:id/stats", auth, async (req, res) => {
     const [[fr]]  = await pool.query(
       "SELECT COUNT(*) c FROM friend_requests WHERE status='accepted' AND (sender_id=? OR receiver_id=?)", [uid, uid]);
     res.json({ followers: fwr.c, following: fwg.c, friends: fr.c });
-  } catch (e) { res.json({ followers: 0, following: 0, friends: 0 }); }
+  } catch (error) {
+    console.error("Network stats failed:", error.message);
+    res.status(500).json({ success: false, message: "Unable to load network statistics." });
+  }
 });
 
 app.get("/api/users/:id/analytics", auth, async (req, res) => {
@@ -557,9 +560,20 @@ app.post("/api/friend-requests", auth, async (req, res) => {
       return res.status(400).json({ success: false, message: "Choose a valid user to send a friend request." });
     const [users] = await pool.query("SELECT id FROM users WHERE id=?", [receiverId]);
     if (!users.length) return res.status(404).json({ success: false, message: "User not found." });
-    await pool.query(
-      "INSERT IGNORE INTO friend_requests (sender_id, receiver_id, status) VALUES (?,?,'pending')",
+    const [existing] = await pool.query(
+      "SELECT id, status FROM friend_requests WHERE sender_id=? AND receiver_id=?",
       [req.userId, receiverId]);
+    if (existing.length && existing[0].status !== "rejected")
+      return res.status(409).json({ success: false, message: "A friend request already exists." });
+    if (existing.length) {
+      await pool.query(
+        "UPDATE friend_requests SET status='pending', created_at=CURRENT_TIMESTAMP WHERE id=?",
+        [existing[0].id]);
+    } else {
+      await pool.query(
+        "INSERT INTO friend_requests (sender_id, receiver_id, status) VALUES (?,?,'pending')",
+        [req.userId, receiverId]);
+    }
     res.json({ success: true });
   } catch (error) {
     console.error("API request failed:", error.message);
