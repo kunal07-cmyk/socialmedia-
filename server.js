@@ -18,7 +18,7 @@ const cors    = require("cors");
 const path    = require("path");
 
 const app  = express();
-const PORT = process.env.PORT || 5000;
+const PORT = Number(process.env.PORT) || 5000;
 
 // ── Middleware ────────────────────────────────
 const allowedOrigins = (process.env.CORS_ORIGIN || "").split(",").map(value => value.trim()).filter(Boolean);
@@ -27,20 +27,19 @@ app.use(cors({ origin: (origin, callback) => {
   return callback(null, allowedOrigins.includes(origin));
 } }));
 // Increased to 50mb to support base64 image uploads
-app.use(express.json({ limit: "50mb" }));
-app.use(express.urlencoded({ extended: true, limit: "50mb" }));
+app.use(express.json({ limit: "10mb" }));
+app.use(express.urlencoded({ extended: true, limit: "10mb" }));
 
 // ── Serve Frontend ────────────────────────────
 // Serve only browser-facing assets. Do not expose server.js, database.sql, package files or .env.
 const publicFiles = new Set([
   "index.html", "signup.html", "dashboard.html",
   "auth.css", "auth.js", "dashboard.css", "dashboard.js",
-  "instagram.js"
 ]);
 const frontendStatic = express.static(__dirname, { dotfiles: "deny", index: false });
 app.use((req, res, next) => {
   const fileName = path.basename(req.path);
-  if (req.path === \`/\${fileName}\` && publicFiles.has(fileName)) {
+  if (req.path === "/" + fileName && publicFiles.has(fileName)) {
     return frontendStatic(req, res, next);
   }
   next();
@@ -202,7 +201,7 @@ app.post("/api/auth/login", async (req, res) => {
     if (!isMatch)
       return res.status(400).json({ success: false, message: "Wrong password. Please try again." });
 
-    const token = jwt.sign({ id: user.id }, SECRET);
+    const token = jwt.sign({ id: user.id }, SECRET, { expiresIn: "7d" });
     res.json({
       success: true, token,
       user: {
@@ -211,7 +210,7 @@ app.post("/api/auth/login", async (req, res) => {
         bio: user.bio || "", website: user.website || "", profile_pic: user.profile_pic || null
       }
     });
-  } catch (e) { res.status(500).json({ success: false, message: e.message }); }
+  } catch (e) { console.error("Request failed:", e.message); res.status(500).json({ success: false, message: "Something went wrong. Please try again." }); }
 });
 
 // ============================================
