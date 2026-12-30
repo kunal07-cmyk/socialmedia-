@@ -114,28 +114,3 @@ CREATE TABLE IF NOT EXISTS post_views (
   FOREIGN KEY (post_id) REFERENCES posts(id) ON DELETE CASCADE,
   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
-
-INSERT INTO users (first_name, last_name, email, username, password) VALUES
-  ('Demo',  'User',  'demo@socialpulse.com',  'demouser',  '$2b$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi'),
-  ('Admin', 'User',  'admin@socialpulse.com', 'adminuser', '$2b$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi');
-
-
-INSERT INTO posts (user_id, content) VALUES
-  (1, '🚀 Welcome to SocialPulse! This is a demo post from the Demo User account.'),
-  (2, '📊 Admin here! The dashboard is fully functional. Try liking and commenting on posts.');
-
-INSERT INTO likes (user_id, post_id) VALUES (2, 1);
-
-
-INSERT INTO comments (post_id, user_id, text) VALUES
-  (1, 2, 'Great first post! Welcome to the platform.');
-
-
-SELECT 'USERS' AS table_name, COUNT(*) AS row_count FROM users
-UNION ALL
-SELECT 'POSTS',    COUNT(*) FROM posts
-UNION ALL
-SELECT 'LIKES',    COUNT(*) FROM likes
-UNION ALL
-SELECT 'COMMENTS', COUNT(*) FROM comments;
-
