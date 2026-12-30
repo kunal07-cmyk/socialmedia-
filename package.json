@@ -5,7 +5,6 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "dev": "node --watch server.js",
     "check": "node --check server.js && node --check auth.js && node --check dashboard.js",
     "test": "npm run check"
   },
