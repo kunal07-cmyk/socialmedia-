@@ -27,7 +27,7 @@ function authHeaders() {
 // ── Init ──────────────────────────────────────
 document.addEventListener('DOMContentLoaded', () => {
   const user = getUser();
-  if (!user) { window.location.href = 'index.html'; return; }
+  if (!user || !getToken()) { window.location.href = 'index.html'; return; }
 
   applyUserToUI(user);
   loadSidebarStats(user.id);
@@ -509,7 +509,7 @@ let engagementChartInstance = null;
 
 function renderEngagementChart(weeklyData) {
   const canvas = document.getElementById('engagementChart');
-  if (!canvas) return;
+  if (!canvas || typeof Chart === 'undefined') return;
 
   // ✅ Destroy old chart before creating new one (prevents canvas reuse error)
   if (engagementChartInstance) {
