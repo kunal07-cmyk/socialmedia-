@@ -15,6 +15,8 @@ SocialPulse is an educational full-stack social media management application bui
 - Engagement analytics for posts, likes, comments and views
 - Account deletion with related application data removed in a database transaction
 - Responsive login, signup and dashboard pages
+- Image-only posts are supported alongside text posts
+- Notifications are currently a placeholder; live notification delivery is not implemented
 
 > Instagram OAuth, password reset emails, scheduled publishing and live notifications are not implemented in this version. The interface does not offer these as working integrations.
 
