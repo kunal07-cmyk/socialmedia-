@@ -76,7 +76,7 @@ socialmedia-/
    mysql -u root -p < database.sql
    ```
 
-   The SQL file creates the `socialpulse` database and its tables. It does not create demo accounts; register through the signup page after starting the app. Back up an existing database before running schema scripts against it.
+   The SQL file creates the `socialpulse` database and its tables only. It contains no sample users or demo records; register through the signup page after starting the app. Back up an existing database before running schema scripts against it.
 
 4. Create your local environment file by copying `.env.example` to `.env`. Then set your MySQL details and a unique random JWT secret of at least 32 characters.
 
