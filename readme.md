@@ -11,7 +11,7 @@ SocialPulse is an educational full-stack social media application. It provides a
 - View your feed, your own posts and trending posts
 - Like posts and add comments
 - Discover users and follow or unfollow accounts
-- Send and respond to friend requests
+- Send friend requests from Discover and respond to incoming requests
 - Exchange direct messages
 - Edit your display name, bio and website
 - View post, like, comment, follower and view statistics
