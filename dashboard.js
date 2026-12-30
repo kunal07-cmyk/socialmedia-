@@ -1028,9 +1028,25 @@ async function changePassword() {
   } catch { showToast('Could not connect.'); }
 }
 
-function confirmDelete() {
-  if (confirm('Are you sure? This permanently deletes your account and all data.')) {
-    showToast('Connect delete to your API endpoint.');
+async function confirmDelete() {
+  const confirmed = confirm('Are you sure? This permanently deletes your account, posts, messages and related data. This action cannot be undone.');
+  if (!confirmed) return;
+
+  try {
+    const response = await fetch(`${API}/users/me`, {
+      method: 'DELETE',
+      headers: authHeaders()
+    });
+    const data = await response.json();
+    if (!response.ok || !data.success) {
+      showToast(data.message || 'Could not delete your account.');
+      return;
+    }
+    localStorage.clear();
+    sessionStorage.clear();
+    window.location.href = 'index.html';
+  } catch {
+    showToast('Could not connect to the server.');
   }
 }
 
