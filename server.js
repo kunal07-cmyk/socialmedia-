@@ -26,7 +26,7 @@ app.use(cors({ origin: (origin, callback) => {
   if (!origin) return callback(null, true);
   return callback(null, allowedOrigins.includes(origin));
 } }));
-// Increased to 50mb to support base64 image uploads
+// Keep request bodies bounded; image uploads must fit within this limit.
 app.use(express.json({ limit: "10mb" }));
 app.use(express.urlencoded({ extended: true, limit: "10mb" }));
 
@@ -164,7 +164,8 @@ app.post("/api/auth/signup", async (req, res) => {
 
 app.post("/api/auth/login", async (req, res) => {
   try {
-    const { email, password } = req.body;
+    const email = String(req.body.email || "").trim().toLowerCase();
+    const password = String(req.body.password || "");
     if (!email || !password)
       return res.status(400).json({ success: false, message: "Email and password are required" });
 
@@ -195,12 +196,15 @@ app.post("/api/auth/login", async (req, res) => {
 
 app.post("/api/posts", auth, async (req, res) => {
   try {
-    const { content, image_url } = req.body;
-    if (!content?.trim())
-      return res.status(400).json({ success: false, message: "Post content is required" });
+    const content = String(req.body.content || "").trim();
+    const imageUrl = typeof req.body.image_url === "string" ? req.body.image_url : null;
+    if (!content && !imageUrl)
+      return res.status(400).json({ success: false, message: "Write a post or select an image." });
+    if (imageUrl && !/^(data:image\/(?:png|jpe?g|gif|webp);base64,[A-Za-z0-9+/]+=*|https:\/\/\S+)$/i.test(imageUrl))
+      return res.status(400).json({ success: false, message: "Use a supported image file or HTTPS image URL." });
     const [r] = await pool.query(
       "INSERT INTO posts (user_id, content, image_url) VALUES (?, ?, ?)",
-      [req.userId, content.trim(), image_url || null]
+      [req.userId, content, imageUrl]
     );
     res.json({ success: true, id: r.insertId });
   } catch (e) { res.status(500).json({ success: false, message: e.message }); }
@@ -495,8 +499,10 @@ app.post("/api/friend-requests", auth, async (req, res) => {
 app.put("/api/friend-requests/:id", auth, async (req, res) => {
   try {
     const { status } = req.body;
+    if (!["accepted", "rejected"].includes(status))
+      return res.status(400).json({ success: false, message: "Status must be accepted or rejected." });
     await pool.query(
-      "UPDATE friend_requests SET status=? WHERE id=? AND receiver_id=?",
+      "UPDATE friend_requests SET status=? WHERE id=? AND receiver_id=? AND status='pending'",
       [status, req.params.id, req.userId]);
     res.json({ success: true });
   } catch (e) { res.status(500).json({ success: false, message: e.message }); }
