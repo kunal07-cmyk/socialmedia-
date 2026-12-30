@@ -447,98 +447,53 @@ async function createPost() {
       showToast(data.message || 'Failed to post.');
     }
   } catch {
-    // ✅ FIX: if no backend, show post locally so UI still works
-    showLocalPost(content, selectedImageBase64);
-    if (ta) ta.value = '';
-    setText('char-count', 0);
-    removeImage();
-    showToast('✅ Post published! (offline mode)');
+    // Keep the draft and selected image so the user can retry after reconnecting.
+    showToast('Could not reach the server. Your draft has been kept.');
   } finally {
     if (btn) { btn.disabled = false; btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg> Publish`; }
   }
-}
-
-// ✅ NEW: show post locally when no backend available
-function showLocalPost(content, imageUrl) {
-  const container = document.getElementById('feed-container');
-  if (!container) return;
-
-  const user = getUser() || { username: 'You', first_name: 'You' };
-  const fakePost = {
-    id: Date.now(),
-    user_id: user.id,
-    username: user.username || 'you',
-    first_name: user.first_name || 'You',
-    last_name: user.last_name || '',
-    content: content,
-    image_url: imageUrl,
-    like_count: 0,
-    comment_count: 0,
-    view_count: 1,
-    user_liked: 0,
-    created_at: new Date().toISOString()
-  };
-
-  // Remove empty state if present
-  const emptyState = container.querySelector('.empty-state');
-  if (emptyState) emptyState.remove();
-
-  const card = buildPostCard(fakePost, user);
-  card.style.animation = 'fadeInDown 0.4s ease';
-  container.insertBefore(card, container.firstChild);
 }
 
 // ── Analytics ─────────────────────────────────
 // ✅ FIX: single loadAnalytics function — no override conflict
 async function loadAnalytics() {
   const user = getUser();
-  let analyticsData = null;
+  if (!user?.id) return;
 
+  let data = {};
   try {
-    const res  = await fetch(`${API}/users/${user.id}/analytics`, { headers: authHeaders() });
-    analyticsData = await res.json();
-  } catch (e) {
-    console.warn('Analytics API failed, using demo data', e);
+    const response = await fetch(`${API}/users/${user.id}/analytics`, { headers: authHeaders() });
+    if (!response.ok) throw new Error(`Analytics request failed (${response.status})`);
+    data = await response.json();
+  } catch (error) {
+    console.warn('Analytics could not be loaded:', error.message);
+    showToast('Analytics are temporarily unavailable.');
   }
 
-  const data = analyticsData || {};
+  setMetric('total-posts', data.posts);
+  setMetric('total-likes', data.likes);
+  setMetric('total-comments', data.comments);
+  setMetric('total-views', data.views);
+  setMetric('total-followers', data.followers);
+  setMetric('total-following', data.following);
+  setMetric('total-friends', data.friends);
+  setMetric('total-reach', data.reach);
 
-  // ✅ Fill with real data or fallback demo numbers
-  setMetric('total-posts',     data.posts     );
-  setMetric('total-likes',     data.likes     );
-  setMetric('total-comments',  data.comments  );
-  setMetric('total-views',     data.views     );
-  setMetric('total-followers', data.followers );
-  setMetric('total-following', data.following );
-  setMetric('total-friends',   data.friends   );
-  setMetric('total-reach',     data.reach     );
-
-  // ✅ FIX: build weekly data — use real if available, else demo
-  const weeklyData = (data.weekly && data.weekly.length)
-    ? {
-        likes:    data.weekly.map(d => d.likes    || 0),
-        views:    data.weekly.map(d => d.views    || 0),
-        comments: data.weekly.map(d => d.comments || 0)
-      }
-    : {
-        likes:    [45, 60, 55, 70, 65, 80, 75],
-        views:    [120,150,140,180,170,200,190],
-        comments: [20, 25, 22, 30, 28, 35, 32]
-      };
+  const weekly = Array.isArray(data.weekly) ? data.weekly : [];
+  const weeklyData = {
+    labels: weekly.map(day => new Date(day.day).toLocaleDateString(undefined, { weekday: 'short' })),
+    likes: weekly.map(day => Number(day.likes) || 0),
+    views: weekly.map(day => Number(day.views) || 0),
+    comments: weekly.map(day => Number(day.comments) || 0)
+  };
 
   renderEngagementChart(weeklyData);
-  renderTrending(data.trending || []);
+  renderTrending(Array.isArray(data.trending) ? data.trending : []);
 }
 
-// ✅ helper — fills metric, uses random demo if value missing
-function setMetric(id, val) {
-  const el = document.getElementById(id);
-  if (!el) return;
-  if (val !== undefined && val !== null) {
-    el.textContent = val;
-  } else if (el.textContent === '0' || el.textContent === '') {
-    el.textContent = Math.floor(Math.random() * 90) + 10;
-  }
+function setMetric(id, value) {
+  const element = document.getElementById(id);
+  if (element) element.textContent = value !== undefined && value !== null ? Number(value) || 0 : 0;
 }
 
 // ✅ FIX: Chart rendered ONCE with destroy guard
@@ -557,7 +512,7 @@ function renderEngagementChart(weeklyData) {
   engagementChartInstance = new Chart(canvas, {
     type: 'bar',
     data: {
-      labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+      labels: weeklyData.labels.length ? weeklyData.labels : ['Day 1', 'Day 2', 'Day 3', 'Day 4', 'Day 5', 'Day 6', 'Day 7'],
       datasets: [
         {
           label: 'Likes',
@@ -1030,8 +985,10 @@ async function confirmDelete() {
       showToast(data.message || 'Could not delete your account.');
       return;
     }
-    localStorage.clear();
-    sessionStorage.clear();
+    ['token', 'user'].forEach(key => {
+      localStorage.removeItem(key);
+      sessionStorage.removeItem(key);
+    });
     window.location.href = 'index.html';
   } catch {
     showToast('Could not connect to the server.');
