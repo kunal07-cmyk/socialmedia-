@@ -66,31 +66,6 @@ function initLoginForm() {
   });
 }
 
-// ── DEMO LOGIN ────────────────────────────────
-async function demoLogin() {
-  setBtnLoading(true, "login-btn");
-  clearErrors();
-  try {
-    const res  = await fetch(`${API}/auth/login`, {
-      method:  "POST",
-      headers: { "Content-Type": "application/json" },
-      body:    JSON.stringify({ email: "demo@socialpulse.com", password: "demo1234" })
-    });
-    const data = await res.json();
-    if (data.success && data.token) {
-      localStorage.setItem("token", data.token);
-      localStorage.setItem("user",  JSON.stringify(data.user));
-      window.location.href = "dashboard.html";
-    } else {
-      showAlert("Demo login failed: " + (data.message || "Check server"), "error");
-    }
-  } catch (err) {
-    showAlert("Cannot connect to server. Make sure 'node server.js' is running.", "error");
-  } finally {
-    setBtnLoading(false, "login-btn");
-  }
-}
-
 // ── SIGNUP FORM ───────────────────────────────
 function initSignupForm() {
   const form   = document.getElementById("signup-form");
