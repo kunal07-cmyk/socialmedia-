@@ -105,11 +105,12 @@ Authenticated endpoints require an Authorization: Bearer YOUR_JWT_TOKEN header.
 | GET | /api/users/:id/network | Read friends and followers |
 | POST | /api/users/:id/follow | Follow or unfollow |
 | GET | /api/users/all | Discover users |
-| POST, PUT | /api/friend-requests | Send or respond to requests |
+| POST | /api/friend-requests | Send a friend request |
 | PUT | /api/users/profile | Update profile |
 | PUT | /api/users/password | Change password |
+| POST | /api/messages | Send a direct message |
 | DELETE | /api/users/me | Delete the signed-in account |
-| GET, POST | /api/messages | Read and send direct messages |
+| GET | /api/messages/:userId | Read a conversation |
 
 ## Quality checks
 
