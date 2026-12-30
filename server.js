@@ -19,6 +19,11 @@ const path    = require("path");
 
 const app  = express();
 const PORT = Number(process.env.PORT) || 5000;
+const requiredEnv = ["DB_HOST", "DB_USER", "DB_PASS", "DB_NAME", "JWT_SECRET"];
+const missingEnv = requiredEnv.filter(key => !process.env[key]);
+if (missingEnv.length) {
+  throw new Error(`Missing required environment variables: ${missingEnv.join(", ")}`);
+}
 
 // ── Middleware ────────────────────────────────
 const allowedOrigins = (process.env.CORS_ORIGIN || "").split(",").map(value => value.trim()).filter(Boolean);
@@ -47,10 +52,10 @@ app.use((req, res, next) => {
 
 // ── Database ──────────────────────────────────
 const pool = mysql.createPool({
-  host:             process.env.DB_HOST || "localhost",
-  user:             process.env.DB_USER || "root",
-  password:         process.env.DB_PASS || "",
-  database:         process.env.DB_NAME || "socialpulse",
+  host:             process.env.DB_HOST,
+  user:             process.env.DB_USER,
+  password:         process.env.DB_PASS,
+  database:         process.env.DB_NAME,
   waitForConnections: true,
   connectionLimit:  10
 });
