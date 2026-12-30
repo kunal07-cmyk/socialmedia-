@@ -14,12 +14,6 @@ CREATE TABLE IF NOT EXISTS users (
   password     VARCHAR(255) NOT NULL,           -- bcrypt hashed
   bio          TEXT         DEFAULT NULL,
   website      VARCHAR(255) DEFAULT NULL,
-  profile_pic  LONGTEXT DEFAULT NULL,
-  is_public    TINYINT(1)   DEFAULT 1,          -- 1 = public, 0 = private
-  two_fa       TINYINT(1)   DEFAULT 0,
-  notif_likes    TINYINT(1) DEFAULT 1,
-  notif_comments TINYINT(1) DEFAULT 1,
-  notif_weekly   TINYINT(1) DEFAULT 0,
   created_at   DATETIME     DEFAULT CURRENT_TIMESTAMP,
   updated_at   DATETIME     DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 );
