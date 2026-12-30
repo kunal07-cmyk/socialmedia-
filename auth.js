@@ -121,7 +121,7 @@ function initSignupForm() {
 
     let ok = true;
     if (!firstName)                     { showFieldError("fname-error",  "First name required");     ok = false; }
-    if (!email || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) { showFieldError("email-error",  "Valid email required");    ok = false; }
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showFieldError("email-error",  "Valid email required");    ok = false; }
     if (!username || !/^[a-zA-Z0-9_.]{3,30}$/.test(username)) { showFieldError("username-error", "Use 3–30 letters, numbers, dots or underscores"); ok = false; }
     if (!password || password.length < 8){ showFieldError("pw-error",    "Minimum 8 characters");   ok = false; }
     if (password !== confirm)            { showFieldError("cpw-error",   "Passwords do not match");  ok = false; }
