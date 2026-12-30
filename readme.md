@@ -1,60 +1,69 @@
 # SocialPulse — Social Media Management System
 
-A full-stack social media management project built with **HTML, CSS, JavaScript, Node.js, Express and MySQL**.
+**Manage every voice in one pulse.**
 
-> **Manage every voice in one pulse.**
+SocialPulse is an educational full-stack social media management application built with HTML, CSS, vanilla JavaScript, Node.js, Express and MySQL.
 
 ## Features
 
-- Account registration and login with bcrypt password hashing and JWT authentication
-- Personalised feed and post creation with optional images
-- Like, comment and delete-post actions
-- Follow users, friend requests and user discovery
-- Direct messaging
+- User registration and login with bcrypt password hashing and JWT authentication
+- Personalised post feed and post creation with optional images
+- Like and comment on posts
+- Discover users, follow/unfollow and send or respond to friend requests
+- Direct messaging between registered users
 - Profile editing and password updates
-- Analytics for posts, engagement, views and network activity
-- Responsive dashboard interface
+- Engagement analytics for posts, likes, comments and views
+- Account deletion with related application data removed in a database transaction
+- Responsive login, signup and dashboard pages
+
+> Instagram OAuth, password reset emails, scheduled publishing and live notifications are not implemented in this version. The interface does not offer these as working integrations.
 
 ## Technology
 
-| Layer | Tools |
+| Area | Technology |
 |---|---|
-| Frontend | HTML5, CSS3, Vanilla JavaScript |
+| Frontend | HTML5, CSS3, vanilla JavaScript |
 | Backend | Node.js, Express |
 | Database | MySQL, mysql2 |
-| Authentication | JSON Web Tokens, bcryptjs |
+| Authentication | JWT, bcryptjs |
+| Charts | Chart.js |
 
 ## Repository structure
 
-This repository currently uses a **flat root layout**. Keep the files in the root unless you also change the paths in the HTML and Express server.
+The project currently uses a flat root layout. Keep these files together unless you also update the paths in the application.
 
 ```text
 socialmedia-/
 ├── index.html          # Login page
 ├── signup.html         # Registration page
-├── dashboard.html      # Main application dashboard
+├── dashboard.html      # Main application
 ├── auth.css            # Login and signup styles
+├── auth.js             # Authentication forms
 ├── dashboard.css       # Dashboard styles
-├── auth.js             # Login and signup logic
-├── dashboard.js        # Dashboard interactions
-├── instagram.js        # Optional Instagram integration
-├── server.js           # Express API and static server
-├── database.sql        # MySQL schema and sample data
-├── package.json
-├── package-lock.json
-├── .env.example
-└── .gitignore
+├── dashboard.js        # Dashboard features
+├── server.js           # Express server and API routes
+├── database.sql        # MySQL schema and sample records
+├── package.json        # Dependencies and scripts
+├── package-lock.json   # Locked dependency versions
+├── .env.example        # Environment variable template
+└── .gitignore          # Files excluded from Git
 ```
 
 ## Requirements
 
 - Node.js 18 or newer
-- MySQL 8 or compatible MySQL server
+- MySQL 8 or a compatible MySQL server
 - npm
 
 ## Setup
 
-1. Clone this repository and open its folder in a terminal.
+1. Clone the repository:
+
+   ```bash
+   git clone https://github.com/kunal07-cmyk/socialmedia-.git
+   cd socialmedia-
+   ```
+
 2. Install dependencies:
 
    ```bash
@@ -67,30 +76,55 @@ socialmedia-/
    mysql -u root -p < database.sql
    ```
 
-4. Copy `.env.example` to `.env` and set your database credentials and a random JWT secret of at least 32 characters.
-5. Start the application:
+   The SQL file creates the `socialpulse` database and includes sample records. Back up an existing database before running schema scripts against it.
+
+4. Create your local environment file by copying `.env.example` to `.env`. Then set your MySQL details and a unique random JWT secret of at least 32 characters.
+
+   Example:
+
+   ```env
+   PORT=5000
+   DB_HOST=localhost
+   DB_USER=root
+   DB_PASS=your_mysql_password
+   DB_NAME=socialpulse
+   JWT_SECRET=replace_with_a_long_random_secret_of_32_or_more_characters
+   CORS_ORIGIN=
+   ```
+
+5. Check JavaScript syntax:
+
+   ```bash
+   npm run check
+   ```
+
+6. Start the server:
 
    ```bash
    npm start
    ```
 
-6. Open **http://localhost:5000** in your browser.
+7. Open [http://localhost:5000](http://localhost:5000).
 
-For development with automatic Node.js restart, use `npm run dev`.
-
-Before starting, you can check the JavaScript files for syntax errors with:
-
-```bash
-npm run check
-```
+For development with Node's built-in watch mode, run `npm run dev`.
 
 ## Environment variables
 
-See [`.env.example`](.env.example). Never commit your real `.env` file, database password, JWT secret or private API credentials.
+| Variable | Purpose |
+|---|---|
+| `PORT` | Port used by Express (default: 5000) |
+| `DB_HOST` | MySQL host |
+| `DB_USER` | MySQL username |
+| `DB_PASS` | MySQL password |
+| `DB_NAME` | Database name (default: socialpulse) |
+| `JWT_SECRET` | Private signing secret; minimum 32 characters |
+| `CORS_ORIGIN` | Optional comma-separated allowed origins for a separately hosted frontend |
+
+Never commit your real `.env` file, database password, JWT secret or private credentials.
 
 ## API overview
 
-All API routes are prefixed with `/api`. Authenticated routes expect:
+Authenticated endpoints use this request header:
 
 ```http
 Authorization: Bearer YOUR_JWT_TOKEN
@@ -98,24 +132,28 @@ Authorization: Bearer YOUR_JWT_TOKEN
 
 | Method | Endpoint | Purpose |
 |---|---|---|
-| GET | `/api/health` | Health check |
-| POST | `/api/auth/signup` | Create account |
+| GET | `/api/health` | API health check |
+| POST | `/api/auth/signup` | Register a user |
 | POST | `/api/auth/login` | Sign in |
-| GET / POST | `/api/posts` | Read and create posts |
+| GET, POST | `/api/posts` | Read feed and create posts |
+| GET | `/api/posts/trending` | View trending posts |
 | POST | `/api/posts/:id/like` | Toggle a like |
 | POST | `/api/posts/:id/comment` | Add a comment |
-| GET | `/api/users/all` | Discover users |
+| GET | `/api/posts/:id/comments` | Read comments |
+| GET | `/api/users/:id/analytics` | Read account analytics |
+| GET | `/api/users/:id/network` | Read friends and followers |
+| POST | `/api/users/:id/follow` | Follow or unfollow |
+| PUT | `/api/users/profile` | Update profile |
+| PUT | `/api/users/password` | Change password |
+| DELETE | `/api/users/me` | Delete the signed-in account |
+| GET, POST | `/api/messages` | Read and send messages |
 
-Additional routes for profiles, analytics, friends, followers and messages are implemented in `server.js`.
+Additional routes for user discovery and friend requests are implemented in `server.js`.
 
-## Important notes
+## Project checks and limitations
 
-- Express serves the frontend, so pages and API requests use the same origin.
-- Configure `CORS_ORIGIN` only if the frontend is hosted separately.
-- Demo credentials are not guaranteed. Create an account through the signup page or add test users to your development database.
-- Instagram login requires valid Meta developer configuration and a correctly configured OAuth backend. Do not publish access tokens or app secrets.
-- Back up an existing database before applying schema changes.
-
-## Project status
-
-This is an educational full-stack project. Test authentication, messaging, account settings and database migrations before deploying it publicly.
+- `npm run check` checks the syntax of the server and browser JavaScript files. It does not replace database or browser testing.
+- MySQL must be running and the `.env` values must be correct before the server can start.
+- Test account registration, login, posts, messaging, analytics and account deletion with a development database before deployment.
+- The demo records in `database.sql` are sample data, not guaranteed login credentials.
+- This is a college/learning project. Review security, privacy, input validation and deployment settings before exposing it publicly.
