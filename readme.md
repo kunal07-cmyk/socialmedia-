@@ -78,6 +78,12 @@ socialmedia-/
 
 For development with automatic Node.js restart, use `npm run dev`.
 
+Before starting, you can check the JavaScript files for syntax errors with:
+
+```bash
+npm run check
+```
+
 ## Environment variables
 
 See [`.env.example`](.env.example). Never commit your real `.env` file, database password, JWT secret or private API credentials.
