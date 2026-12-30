@@ -73,15 +73,6 @@ CREATE TABLE IF NOT EXISTS messages (
   FOREIGN KEY (receiver_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
-CREATE TABLE IF NOT EXISTS sessions (
-  id         INT          AUTO_INCREMENT PRIMARY KEY,
-  user_id    INT          NOT NULL,
-  token      VARCHAR(500) NOT NULL,
-  created_at DATETIME     DEFAULT CURRENT_TIMESTAMP,
-  expires_at DATETIME     NOT NULL,
-
-  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
-);
 
 
 CREATE TABLE IF NOT EXISTS followers (
