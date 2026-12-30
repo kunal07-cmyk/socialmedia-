@@ -805,11 +805,38 @@ function renderDiscoverList(users) {
         <div class="card-stats">
           <span id="discover-flw-${u.id}">${u.followers_count ?? u.followers ?? 0}</span> followers
         </div>
-        <button class="btn-follow ${isFollowing ? 'following' : ''}" id="discover-follow-btn-${u.id}" onclick="toggleFollowDiscover(${u.id}, this)">
-          ${isFollowing ? 'Following' : 'Follow'}
-        </button>
+        <div class="discover-actions">
+          <button class="btn-follow ${isFollowing ? 'following' : ''}" id="discover-follow-btn-${u.id}" onclick="toggleFollowDiscover(${u.id}, this)">
+            ${isFollowing ? 'Following' : 'Follow'}
+          </button>
+          <button class="btn-follow" id="discover-request-btn-${u.id}" onclick="sendFriendRequest(${u.id}, this)">
+            Add Friend
+          </button>
+        </div>
       </div>`;
   }).join('');
+}
+
+async function sendFriendRequest(targetId, btn) {
+  if (!btn) return;
+  btn.disabled = true;
+  btn.textContent = 'Sending…';
+  try {
+    const response = await fetch(`${API}/friend-requests`, {
+      method: 'POST',
+      headers: authHeaders(),
+      body: JSON.stringify({ receiver_id: targetId })
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.message || 'Could not send friend request.');
+    btn.textContent = 'Request sent';
+    btn.classList.add('following');
+    showToast('Friend request sent.');
+  } catch (error) {
+    btn.disabled = false;
+    btn.textContent = 'Add Friend';
+    showToast(error.message || 'Could not send friend request.');
+  }
 }
 
 async function toggleFollowDiscover(targetId, btn) {
