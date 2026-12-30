@@ -33,6 +33,7 @@ app.use(express.urlencoded({ extended: true, limit: "50mb" }));
 // ── Serve Frontend ────────────────────────────
 // Serve only browser-facing assets. Do not expose server.js, database.sql, package files or .env.
 const publicFiles = new Set([
+  "index.html", "signup.html", "dashboard.html",
   "auth.css", "auth.js", "dashboard.css", "dashboard.js",
   "instagram.js"
 ]);
