@@ -121,7 +121,15 @@ function auth(req, res, next) {
 app.get("/", (req, res) => {
   res.sendFile(path.join(__dirname, "index.html"));
 });
-app.get("/api/health", (req, res) => res.json({ status: "ok", time: new Date() }));
+app.get("/api/health", async (req, res) => {
+  try {
+    await pool.query("SELECT 1");
+    res.json({ status: "ok", database: "connected", time: new Date() });
+  } catch (error) {
+    console.error("Health check failed:", error.message);
+    res.status(503).json({ status: "error", database: "unavailable" });
+  }
+});
 
 // ============================================
 
@@ -207,7 +215,10 @@ app.post("/api/posts", auth, async (req, res) => {
       [req.userId, content, imageUrl]
     );
     res.json({ success: true, id: r.insertId });
-  } catch (e) { res.status(500).json({ success: false, message: e.message }); }
+  } catch (error) {
+    console.error("API request failed:", error.message);
+    res.status(500).json({ success: false, message: "Something went wrong. Please try again." });
+  }
 });
 
 // ── Feed: your posts + followed users' posts ──
@@ -245,7 +256,10 @@ app.get("/api/posts", auth, async (req, res) => {
     `, params);
 
     res.json(posts);
-  } catch (e) { res.status(500).json({ success: false, message: e.message }); }
+  } catch (error) {
+    console.error("API request failed:", error.message);
+    res.status(500).json({ success: false, message: "Something went wrong. Please try again." });
+  }
 });
 
 app.get("/api/posts/trending", auth, async (req, res) => {
@@ -265,7 +279,10 @@ app.get("/api/posts/trending", auth, async (req, res) => {
       LIMIT 20
     `);
     res.json(posts);
-  } catch (e) { res.status(500).json({ success: false, message: e.message }); }
+  } catch (error) {
+    console.error("API request failed:", error.message);
+    res.status(500).json({ success: false, message: "Something went wrong. Please try again." });
+  }
 });
 
 app.post("/api/posts/:id/view", auth, async (req, res) => {
@@ -277,7 +294,10 @@ app.post("/api/posts/:id/view", auth, async (req, res) => {
       [postId, postId]
     );
     res.json({ success: true });
-  } catch (e) { res.status(500).json({ success: false, message: e.message }); }
+  } catch (error) {
+    console.error("API request failed:", error.message);
+    res.status(500).json({ success: false, message: "Something went wrong. Please try again." });
+  }
 });
 
 app.post("/api/posts/:id/like", auth, async (req, res) => {
@@ -291,7 +311,10 @@ app.post("/api/posts/:id/like", auth, async (req, res) => {
     }
     const [[cnt]] = await pool.query("SELECT COUNT(*) AS c FROM likes WHERE post_id = ?", [postId]);
     res.json({ success: true, liked: ex.length === 0, like_count: cnt.c });
-  } catch (e) { res.status(500).json({ success: false, message: e.message }); }
+  } catch (error) {
+    console.error("API request failed:", error.message);
+    res.status(500).json({ success: false, message: "Something went wrong. Please try again." });
+  }
 });
 
 app.post("/api/posts/:id/comment", auth, async (req, res) => {
@@ -301,7 +324,10 @@ app.post("/api/posts/:id/comment", auth, async (req, res) => {
     await pool.query("INSERT INTO comments (post_id, user_id, text) VALUES (?, ?, ?)",
       [req.params.id, req.userId, text.trim()]);
     res.json({ success: true });
-  } catch (e) { res.status(500).json({ success: false, message: e.message }); }
+  } catch (error) {
+    console.error("API request failed:", error.message);
+    res.status(500).json({ success: false, message: "Something went wrong. Please try again." });
+  }
 });
 
 app.get("/api/posts/:id/comments", auth, async (req, res) => {
@@ -312,7 +338,10 @@ app.get("/api/posts/:id/comments", auth, async (req, res) => {
       WHERE c.post_id = ? ORDER BY c.created_at ASC
     `, [req.params.id]);
     res.json(rows);
-  } catch (e) { res.status(500).json({ success: false, message: e.message }); }
+  } catch (error) {
+    console.error("API request failed:", error.message);
+    res.status(500).json({ success: false, message: "Something went wrong. Please try again." });
+  }
 });
 
 // ============================================
@@ -381,7 +410,10 @@ app.get("/api/users/:id/analytics", auth, async (req, res) => {
       followers: followers.c, following: following.c, friends: friends.c, reach: reach.c,
       top_post: topArr[0] || null, trending, weekly
     });
-  } catch (e) { res.status(500).json({ success: false, message: e.message }); }
+  } catch (error) {
+    console.error("API request failed:", error.message);
+    res.status(500).json({ success: false, message: "Something went wrong. Please try again." });
+  }
 });
 
 app.get("/api/users/:id/network", auth, async (req, res) => {
@@ -411,7 +443,10 @@ app.get("/api/users/:id/network", auth, async (req, res) => {
       WHERE fr.receiver_id=? AND fr.status='pending'
     `, [uid]);
     res.json({ friends, followers, following, requests });
-  } catch (e) { res.status(500).json({ success: false, message: e.message }); }
+  } catch (error) {
+    console.error("API request failed:", error.message);
+    res.status(500).json({ success: false, message: "Something went wrong. Please try again." });
+  }
 });
 
 app.post("/api/users/:id/follow", auth, async (req, res) => {
@@ -428,32 +463,56 @@ app.post("/api/users/:id/follow", auth, async (req, res) => {
       await pool.query("INSERT INTO followers (follower_id, following_id) VALUES (?,?)", [req.userId, targetId]);
       res.json({ success: true, following: true });
     }
-  } catch (e) { res.status(500).json({ success: false, message: e.message }); }
+  } catch (error) {
+    console.error("API request failed:", error.message);
+    res.status(500).json({ success: false, message: "Something went wrong. Please try again." });
+  }
 });
 
 app.put("/api/users/profile", auth, async (req, res) => {
   try {
-    const { first_name, last_name, bio, website } = req.body;
+    const firstName = String(req.body.first_name || "").trim();
+    const lastName = String(req.body.last_name || "").trim();
+    const bio = String(req.body.bio || "").trim();
+    const website = String(req.body.website || "").trim();
+
+    if (!firstName || firstName.length > 50 || lastName.length > 50 || bio.length > 160)
+      return res.status(400).json({ success: false, message: "Check your name and bio lengths." });
+
+    if (website) {
+      let parsedWebsite;
+      try { parsedWebsite = new URL(website); } catch {}
+      if (!parsedWebsite || !["http:", "https:"].includes(parsedWebsite.protocol))
+        return res.status(400).json({ success: false, message: "Enter a valid website URL." });
+    }
+
     await pool.query(
       "UPDATE users SET first_name=?, last_name=?, bio=?, website=?, updated_at=NOW() WHERE id=?",
-      [first_name || "", last_name || "", bio || null, website || null, req.userId]);
+      [firstName, lastName, bio || null, website || null, req.userId]);
     res.json({ success: true, message: "Profile updated" });
-  } catch (e) { res.status(500).json({ success: false, message: e.message }); }
+  } catch (error) {
+    console.error("API request failed:", error.message);
+    res.status(500).json({ success: false, message: "Something went wrong. Please try again." });
+  }
 });
 
 app.put("/api/users/password", auth, async (req, res) => {
   try {
-    const { current_password, new_password } = req.body;
+    const currentPassword = String(req.body.current_password || "");
+    const newPassword = String(req.body.new_password || "");
+    if (!currentPassword || newPassword.length < 8)
+      return res.status(400).json({ success: false, message: "Enter your current password and a new password of at least 8 characters." });
     const [rows] = await pool.query("SELECT password FROM users WHERE id=?", [req.userId]);
     if (!rows.length) return res.status(404).json({ message: "User not found" });
-    const ok = await bcrypt.compare(current_password, rows[0].password);
+    const ok = await bcrypt.compare(currentPassword, rows[0].password);
     if (!ok) return res.status(400).json({ message: "Current password is incorrect" });
-    if (!new_password || new_password.length < 8)
-      return res.status(400).json({ message: "New password must be at least 8 characters" });
-    const hash = await bcrypt.hash(new_password, 10);
+    const hash = await bcrypt.hash(newPassword, 10);
     await pool.query("UPDATE users SET password=? WHERE id=?", [hash, req.userId]);
     res.json({ success: true, message: "Password updated" });
-  } catch (e) { res.status(500).json({ success: false, message: e.message }); }
+  } catch (error) {
+    console.error("API request failed:", error.message);
+    res.status(500).json({ success: false, message: "Something went wrong. Please try again." });
+  }
 });
 
 // ============================================
@@ -488,12 +547,19 @@ app.delete("/api/users/me", auth, async (req, res) => {
 
 app.post("/api/friend-requests", auth, async (req, res) => {
   try {
-    const { receiver_id } = req.body;
+    const receiverId = Number(req.body.receiver_id);
+    if (!Number.isInteger(receiverId) || receiverId < 1 || receiverId === req.userId)
+      return res.status(400).json({ success: false, message: "Choose a valid user to send a friend request." });
+    const [users] = await pool.query("SELECT id FROM users WHERE id=?", [receiverId]);
+    if (!users.length) return res.status(404).json({ success: false, message: "User not found." });
     await pool.query(
       "INSERT IGNORE INTO friend_requests (sender_id, receiver_id, status) VALUES (?,?,'pending')",
-      [req.userId, receiver_id]);
+      [req.userId, receiverId]);
     res.json({ success: true });
-  } catch (e) { res.status(500).json({ success: false, message: e.message }); }
+  } catch (error) {
+    console.error("API request failed:", error.message);
+    res.status(500).json({ success: false, message: "Something went wrong. Please try again." });
+  }
 });
 
 app.put("/api/friend-requests/:id", auth, async (req, res) => {
@@ -501,11 +567,16 @@ app.put("/api/friend-requests/:id", auth, async (req, res) => {
     const { status } = req.body;
     if (!["accepted", "rejected"].includes(status))
       return res.status(400).json({ success: false, message: "Status must be accepted or rejected." });
-    await pool.query(
+    const [result] = await pool.query(
       "UPDATE friend_requests SET status=? WHERE id=? AND receiver_id=? AND status='pending'",
       [status, req.params.id, req.userId]);
+    if (!result.affectedRows)
+      return res.status(404).json({ success: false, message: "Pending friend request not found." });
     res.json({ success: true });
-  } catch (e) { res.status(500).json({ success: false, message: e.message }); }
+  } catch (error) {
+    console.error("API request failed:", error.message);
+    res.status(500).json({ success: false, message: "Something went wrong. Please try again." });
+  }
 });
 
 // ============================================
@@ -535,7 +606,10 @@ app.get("/api/messages/contacts", auth, async (req, res) => {
       LIMIT 20
     `, [me, me, me]);
     res.json(rows);
-  } catch (e) { res.status(500).json({ success: false, message: e.message }); }
+  } catch (error) {
+    console.error("API request failed:", error.message);
+    res.status(500).json({ success: false, message: "Something went wrong. Please try again." });
+  }
 });
 
 // ── Messages between two users ──
@@ -550,17 +624,29 @@ app.get("/api/messages/:userId", auth, async (req, res) => {
     `, [me, other, other, me]);
     await pool.query("UPDATE messages SET is_read=1 WHERE sender_id=? AND receiver_id=?", [other, me]);
     res.json(rows);
-  } catch (e) { res.status(500).json({ success: false, message: e.message }); }
+  } catch (error) {
+    console.error("API request failed:", error.message);
+    res.status(500).json({ success: false, message: "Something went wrong. Please try again." });
+  }
 });
 
 app.post("/api/messages", auth, async (req, res) => {
   try {
-    const { receiver_id, text } = req.body;
-    if (!text?.trim()) return res.status(400).json({ message: "Message required" });
+    const receiverId = Number(req.body.receiver_id);
+    const messageText = String(req.body.text || "").trim();
+    if (!Number.isInteger(receiverId) || receiverId < 1 || receiverId === req.userId)
+      return res.status(400).json({ success: false, message: "Choose a valid recipient." });
+    if (!messageText || messageText.length > 2000)
+      return res.status(400).json({ success: false, message: "Messages must contain 1–2000 characters." });
+    const [recipients] = await pool.query("SELECT id FROM users WHERE id=?", [receiverId]);
+    if (!recipients.length) return res.status(404).json({ success: false, message: "Recipient not found." });
     await pool.query("INSERT INTO messages (sender_id, receiver_id, text) VALUES (?,?,?)",
-      [req.userId, receiver_id, text.trim()]);
+      [req.userId, receiverId, messageText]);
     res.json({ success: true });
-  } catch (e) { res.status(500).json({ success: false, message: e.message }); }
+  } catch (error) {
+    console.error("API request failed:", error.message);
+    res.status(500).json({ success: false, message: "Something went wrong. Please try again." });
+  }
 });
 
 // ── ✅ GET ALL USERS — for Discover page ──────
@@ -599,7 +685,7 @@ async function startServer() {
     connection.release();
     await ensureTables();
     app.listen(PORT, () => {
-      console.log(`SocialPulse server running at http://localhost:${PORT}`);
+      console.log(`SocialPulse server listening on port ${PORT}`);
     });
   } catch (error) {
     console.error("Unable to start SocialPulse. Check MySQL and .env settings:", error.message);
