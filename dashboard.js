@@ -616,7 +616,20 @@ async function saveProfile() {
   const name    = document.getElementById('edit-name')?.value.trim()    || '';
   const bio     = document.getElementById('edit-bio')?.value.trim()     || '';
   const website = document.getElementById('edit-website')?.value.trim() || '';
-  const parts      = name.split(' ');
+  if (!name || name.length > 101 || bio.length > 160) {
+    showToast('Enter a name and keep your bio under 160 characters.');
+    return;
+  }
+  if (website) {
+    try {
+      const parsed = new URL(website);
+      if (!['http:', 'https:'].includes(parsed.protocol)) throw new Error('Invalid URL');
+    } catch {
+      showToast('Enter a valid website URL.');
+      return;
+    }
+  }
+  const parts      = name.split(/\s+/);
   const first_name = parts[0];
   const last_name  = parts.slice(1).join(' ');
   try {
@@ -834,6 +847,9 @@ async function respondRequest(requestId, status) {
     if (res.ok) {
       showToast(status === 'accepted' ? 'Friend request accepted!' : 'Request declined');
       loadFriendsPage();
+    } else {
+      const data = await res.json();
+      showToast(data.message || 'Could not update the friend request.');
     }
   } catch { showToast('Action failed.'); }
 }
