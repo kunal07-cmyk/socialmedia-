@@ -76,7 +76,7 @@ socialmedia-/
    mysql -u root -p < database.sql
    ```
 
-   The SQL file creates the `socialpulse` database and includes sample records. Back up an existing database before running schema scripts against it.
+   The SQL file creates the `socialpulse` database and its tables. It does not create demo accounts; register through the signup page after starting the app. Back up an existing database before running schema scripts against it.
 
 4. Create your local environment file by copying `.env.example` to `.env`. Then set your MySQL details and a unique random JWT secret of at least 32 characters.
 
@@ -155,5 +155,4 @@ Additional routes for user discovery and friend requests are implemented in `ser
 - `npm run check` checks the syntax of the server and browser JavaScript files. It does not replace database or browser testing.
 - MySQL must be running and the `.env` values must be correct before the server can start.
 - Test account registration, login, posts, messaging, analytics and account deletion with a development database before deployment.
-- The demo records in `database.sql` are sample data, not guaranteed login credentials.
 - This is a college/learning project. Review security, privacy, input validation and deployment settings before exposing it publicly.
