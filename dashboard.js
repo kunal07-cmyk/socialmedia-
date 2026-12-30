@@ -136,7 +136,10 @@ function closeSidebar() {
   document.getElementById('sidebar-overlay')?.classList.remove('open');
 }
 function logout() {
-  localStorage.clear(); sessionStorage.clear();
+  ['token', 'user'].forEach(key => {
+    localStorage.removeItem(key);
+    sessionStorage.removeItem(key);
+  });
   window.location.href = 'index.html';
 }
 
@@ -641,7 +644,8 @@ async function saveProfile() {
     if (res.ok) {
       const stored  = getUser();
       const updated = { ...stored, first_name, last_name, bio, website };
-      localStorage.setItem('user', JSON.stringify(updated));
+      const storage = localStorage.getItem('token') ? localStorage : sessionStorage;
+      storage.setItem('user', JSON.stringify(updated));
       showToast('Profile updated!');
       applyUserToUI(updated);
       setText('profile-bio', bio || 'Building things one post at a time.');
