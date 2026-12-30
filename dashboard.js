@@ -84,19 +84,7 @@ function toggleNotifPanel() {
   panel.innerHTML = `
     <div style="position:fixed;top:64px;right:16px;width:300px;background:#fff;border:1px solid #E4E9F2;border-radius:12px;box-shadow:0 8px 32px rgba(0,0,0,.12);z-index:999;overflow:hidden">
       <div style="padding:14px 18px;border-bottom:1px solid #F1F4FA;font-weight:700;font-size:15px;color:#0F172A">Notifications</div>
-      <div style="padding:12px 18px;display:flex;flex-direction:column;gap:10px">
-        <div style="display:flex;align-items:flex-start;gap:10px;padding:8px;border-radius:8px;background:#F8F9FC">
-          <span style="font-size:18px">❤️</span>
-          <div><div style="font-size:13px;font-weight:600;color:#0F172A">Someone liked your post</div><div style="font-size:12px;color:#94A3B8;margin-top:2px">just now</div></div>
-        </div>
-        <div style="display:flex;align-items:flex-start;gap:10px;padding:8px;border-radius:8px;background:#F8F9FC">
-          <span style="font-size:18px">👥</span>
-          <div><div style="font-size:13px;font-weight:600;color:#0F172A">Someone started following you</div><div style="font-size:12px;color:#94A3B8;margin-top:2px">1 hour ago</div></div>
-        </div>
-      </div>
-      <div style="padding:10px 18px;border-top:1px solid #F1F4FA;text-align:center">
-        <span style="font-size:13px;color:#3B7CF4;cursor:pointer;font-weight:600">Mark all as read</span>
-      </div>
+      <div style="padding:24px 18px;text-align:center;color:#64748B;font-size:13px">Notifications are not connected yet.</div>
     </div>`;
   document.body.appendChild(panel);
 }
