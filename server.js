@@ -31,7 +31,19 @@ app.use(express.json({ limit: "50mb" }));
 app.use(express.urlencoded({ extended: true, limit: "50mb" }));
 
 // ── Serve Frontend ────────────────────────────
-app.use(express.static(__dirname));
+// Serve only browser-facing assets. Do not expose server.js, database.sql, package files or .env.
+const publicFiles = new Set([
+  "auth.css", "auth.js", "dashboard.css", "dashboard.js",
+  "instagram.js"
+]);
+const frontendStatic = express.static(__dirname, { dotfiles: "deny", index: false });
+app.use((req, res, next) => {
+  const fileName = path.basename(req.path);
+  if (req.path === \`/\${fileName}\` && publicFiles.has(fileName)) {
+    return frontendStatic(req, res, next);
+  }
+  next();
+});
 
 // ── Database ──────────────────────────────────
 const pool = mysql.createPool({
