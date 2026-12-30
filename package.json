@@ -1,12 +1,11 @@
 {
   "name": "socialpulse",
   "version": "1.0.0",
-  "description": "SocialPulse - Social Media Management System built with Node.js, Express and MySQL.",
+  "description": "SocialPulse - a social media management system built with Node.js, Express and MySQL.",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",
-    "init-db": "mysql -u root -p < database.sql",
     "check": "node --check server.js && node --check auth.js && node --check dashboard.js",
     "test": "npm run check"
   },
@@ -17,7 +16,7 @@
     "mysql",
     "college-project"
   ],
-  "author": "",
+  "author": "Kunal Mahajan",
   "license": "ISC",
   "type": "commonjs",
   "engines": {
