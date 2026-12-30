@@ -371,27 +371,6 @@ input::placeholder { color: #C0CAD4; }
   background: var(--border);
 }
 
-/* ── Social Buttons ─────────────────────────── */
-.social-btns { display: flex; gap: .7rem; margin-bottom: 1.5rem; }
-.social-btn {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: .5rem;
-  padding: .65rem;
-  border: 1.5px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--surface);
-  font-family: 'DM Sans', sans-serif;
-  font-size: .85rem;
-  font-weight: 500;
-  color: var(--text);
-  cursor: pointer;
-  transition: border-color .2s, background .2s;
-}
-.social-btn:hover { border-color: var(--primary); background: var(--primary-light); }
-
 /* ── Switch Auth ────────────────────────────── */
 .switch-auth {
   text-align: center;
