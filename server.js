@@ -123,30 +123,6 @@ app.get("/", (req, res) => {
 });
 app.get("/api/health", (req, res) => res.json({ status: "ok", time: new Date() }));
 
-app.get("/api/fix-demo", async (req, res) => {
-  if (process.env.ENABLE_DEMO_RESET !== "true") return res.status(404).end();
-  try {
-    const hash = await bcrypt.hash("demo1234", 10);
-    await pool.query(
-      "UPDATE users SET password = ? WHERE email IN ('demo@socialpulse.com','admin@socialpulse.com')",
-      [hash]
-    );
-    const [rows] = await pool.query("SELECT id FROM users WHERE email = 'demo@socialpulse.com'");
-    if (rows.length === 0) {
-      await pool.query(
-        "INSERT INTO users (first_name,last_name,email,username,password) VALUES (?,?,?,?,?)",
-        ["Demo","User","demo@socialpulse.com","demouser",hash]
-      );
-    }
-    res.send(`<html><body style="font-family:Arial;text-align:center;margin-top:80px">
-      <h2 style="color:green">✅ Demo password reset to: demo1234</h2>
-      <p>Email: demo@socialpulse.com | Password: demo1234</p>
-      <a href="/">Go to login page</a></body></html>`);
-  } catch (e) { res.status(500).send("Error: " + e.message); }
-});
-
-// ============================================
-//  AUTH ROUTES
 // ============================================
 
 app.post("/api/auth/signup", async (req, res) => {
@@ -479,6 +455,32 @@ app.put("/api/users/password", auth, async (req, res) => {
 // ============================================
 //  FRIEND REQUESTS
 // ============================================
+
+// Account deletion: remove the account and all related records in one transaction.
+app.delete("/api/users/me", auth, async (req, res) => {
+  const connection = await pool.getConnection();
+  try {
+    await connection.beginTransaction();
+    const userId = req.userId;
+    await connection.query("DELETE FROM messages WHERE sender_id=? OR receiver_id=?", [userId, userId]);
+    await connection.query("DELETE FROM friend_requests WHERE sender_id=? OR receiver_id=?", [userId, userId]);
+    await connection.query("DELETE FROM followers WHERE follower_id=? OR following_id=?", [userId, userId]);
+    await connection.query("DELETE FROM post_views WHERE user_id=? OR post_id IN (SELECT id FROM posts WHERE user_id=?)", [userId, userId]);
+    await connection.query("DELETE FROM likes WHERE user_id=? OR post_id IN (SELECT id FROM posts WHERE user_id=?)", [userId, userId]);
+    await connection.query("DELETE FROM comments WHERE user_id=? OR post_id IN (SELECT id FROM posts WHERE user_id=?)", [userId, userId]);
+    await connection.query("DELETE FROM sessions WHERE user_id=?", [userId]);
+    await connection.query("DELETE FROM posts WHERE user_id=?", [userId]);
+    await connection.query("DELETE FROM users WHERE id=?", [userId]);
+    await connection.commit();
+    res.json({ success: true, message: "Account deleted successfully." });
+  } catch (error) {
+    await connection.rollback();
+    console.error("Account deletion failed:", error.message);
+    res.status(500).json({ success: false, message: "Unable to delete account right now." });
+  } finally {
+    connection.release();
+  }
+});
 
 app.post("/api/friend-requests", auth, async (req, res) => {
   try {
