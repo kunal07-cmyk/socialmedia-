@@ -896,7 +896,7 @@ function openChat(userId, name, initial, el) {
       <div class="user-avatar">${initial}</div>
       <div>
         <div style="font-weight:700;font-size:15px;color:#0F172A">${esc(name)}</div>
-        <div style="font-size:12px;color:#94A3B8">Active now</div>
+        <div style="font-size:12px;color:#94A3B8">Direct message</div>
       </div>
     </div>
     <div id="chat-messages" style="flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:10px;background:#F8F9FC"></div>
