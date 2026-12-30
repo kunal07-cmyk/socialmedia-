@@ -101,7 +101,6 @@ async function ensureTables() {
   try { await pool.query("ALTER TABLE messages ADD COLUMN is_read TINYINT DEFAULT 0"); } catch {}
   try { await pool.query("ALTER TABLE users ADD COLUMN bio TEXT"); } catch {}
   try { await pool.query("ALTER TABLE users ADD COLUMN website VARCHAR(255)"); } catch {}
-  try { await pool.query("ALTER TABLE users ADD COLUMN profile_pic TEXT"); } catch {}
   try { await pool.query("ALTER TABLE users ADD COLUMN updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP"); } catch {}
 
   console.log("✅ Tables verified/fixed");
@@ -197,7 +196,7 @@ app.post("/api/auth/login", async (req, res) => {
       user: {
         id: user.id, first_name: user.first_name, last_name: user.last_name || "",
         email: user.email, username: user.username,
-        bio: user.bio || "", website: user.website || "", profile_pic: user.profile_pic || null
+        bio: user.bio || "", website: user.website || ""
       }
     });
   } catch (e) { console.error("Request failed:", e.message); res.status(500).json({ success: false, message: "Something went wrong. Please try again." }); }
@@ -539,7 +538,6 @@ app.delete("/api/users/me", auth, async (req, res) => {
     await connection.query("DELETE FROM post_views WHERE user_id=? OR post_id IN (SELECT id FROM posts WHERE user_id=?)", [userId, userId]);
     await connection.query("DELETE FROM likes WHERE user_id=? OR post_id IN (SELECT id FROM posts WHERE user_id=?)", [userId, userId]);
     await connection.query("DELETE FROM comments WHERE user_id=? OR post_id IN (SELECT id FROM posts WHERE user_id=?)", [userId, userId]);
-    await connection.query("DELETE FROM sessions WHERE user_id=?", [userId]);
     await connection.query("DELETE FROM posts WHERE user_id=?", [userId]);
     await connection.query("DELETE FROM users WHERE id=?", [userId]);
     await connection.commit();
