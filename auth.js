@@ -59,7 +59,7 @@ function initLoginForm() {
         showAlert(data.message || "Invalid email or password.", "error");
       }
     } catch (err) {
-      showAlert("Cannot connect to server. Is it running on port 5000?", "error");
+      showAlert("Unable to connect to the service. Please try again.", "error");
     } finally {
       setBtnLoading(false, "login-btn");
     }
