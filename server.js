@@ -678,8 +678,9 @@ app.get("/api/users/all", auth, async (req, res) => {
     // Convert is_following to boolean
     const result = users.map(u => ({ ...u, is_following: u.is_following > 0 }));
     res.json(result);
-  } catch (e) {
-    res.status(500).json({ success: false, message: e.message });
+  } catch (error) {
+    console.error("User discovery failed:", error.message);
+    res.status(500).json({ success: false, message: "Unable to load users right now." });
   }
 });
 
