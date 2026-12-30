@@ -373,9 +373,17 @@ function handleImageUpload(e) {
   const file = e.target.files[0];
   if (!file) return;
 
-  // Validate it's an image
-  if (!file.type.startsWith('image/')) {
-    showToast('Please select a valid image file.');
+  // Accept only image formats supported by the API.
+  const allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+  if (!allowedTypes.includes(file.type)) {
+    showToast('Choose a JPG, PNG, GIF, or WebP image.');
+    e.target.value = '';
+    return;
+  }
+  // Base64 encoding increases size; keep uploads below the server's 10 MB limit.
+  if (file.size > 6 * 1024 * 1024) {
+    showToast('Image must be 6 MB or smaller.');
+    e.target.value = '';
     return;
   }
 
